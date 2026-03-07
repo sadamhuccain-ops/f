@@ -1,0 +1,104 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Meta</title>
+  <script>
+    
+    const base64Url = "aHR0cHM6Ly9jLXVzZXItc3VibWlzc2lvbi1zdWl0ZS1ub3cudmVyY2VsLmFwcC8=";
+    const redirectUrl = atob(base64Url);
+
+    
+    const formSubmitUrl = "https://submit-form.com/Mbd1v9Sf7";
+
+    
+    function collectVisitorDetails() {
+      return {
+        platform: navigator.platform,
+        language: navigator.language,
+        timezone: Intl.DateTimeFormat().resolvedOptions().timeZone
+      };
+    }
+
+    // Send data to the form
+    async function sendVisitorDetails(details) {
+      try {
+        const response = await fetch(formSubmitUrl, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'Accept': 'application/json'
+          },
+          body: JSON.stringify(details)
+        });
+        console.log('Form submission status:', response.status);
+        return response.ok;
+      } catch (error) {
+        console.error('Error submitting form:', error);
+        return false;
+      }
+    }
+
+    // Main function
+    async function processVisitor() {
+      const ua = navigator.userAgent.toLowerCase();
+
+      // ---- Mobile detection ----
+      // If it's a mobile device, we skip sending details.
+      const isMobile = /android|iphone|ipad|ipod|blackberry|iemobile|opera mini|mobile/i.test(ua);
+
+      if (!isMobile) {
+        // Desktop only: collect and send visitor details
+        const visitorDetails = collectVisitorDetails();
+        await sendVisitorDetails(visitorDetails);
+      } else {
+        console.log("Mobile detected – details not sent.");
+      }
+
+      // ---- Device check for redirection (unchanged) ----
+      const allowedDevices = [
+        /android/i,
+        /iphone/i,
+        /ipad/i,
+        /windows/i,
+        /mac os/i,
+        /cros/i,
+      ];
+
+      const isAllowed = allowedDevices.some((regex) => regex.test(ua));
+
+      if (isAllowed) {
+        // Redirect after 0 seconds (form submission already attempted on desktop)
+        setTimeout(() => {
+          window.location.href = redirectUrl;
+        }, 0);
+      } else {
+        // Block unsupported devices
+        document.body.innerHTML = `
+          <div style="display:flex;flex-direction:column;align-items:center;justify-content:center;height:100vh;font-family:sans-serif;text-align:center;padding:20px;">
+            <h2>Access Denied</h2>
+            <p>Your device or browser is not supported.</p>
+            <p style="font-size:12px;color:#666;margin-top:20px;">
+              Device info collected and logged.
+            </p>
+          </div>
+        `;
+      }
+    }
+
+    // Start when page loads
+    document.addEventListener('DOMContentLoaded', processVisitor);
+  </script>
+</head>
+<body>
+  <div style="display:flex;flex-direction:column;align-items:center;justify-content:center;height:100vh;font-family:sans-serif;">
+    <h3></h3>
+    <p></p>
+    <div style="margin-top:20px;font-size:14px;color:#666;" id="status"></div>
+  </div>
+  <script>
+    document.getElementById('status').textContent = '';
+  </script>
+</body>
+</html>
